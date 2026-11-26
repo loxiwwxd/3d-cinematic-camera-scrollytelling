@@ -1,44 +1,43 @@
 # 📷 3D Sinematik Kamera Vizörü Scrollytelling Deneyimi
 
-**Three.js**, **GSAP ScrollTrigger** ve **Vite** ile geliştirilmiş son teknoloji, web tabanlı bir 3D scrollytelling deneyimi. Proje, kullanıcıyı nostaljik bir Canon analog fotoğraf makinesinin dışından başlatan, optik vizör camından içeri daldıran, dahili lens tünelinden geçiren ve atmosferik bir çimenlik alana fırlatarak narin bir orkide çiçeğine ve hareketli bir 3D imza amblemine makro odaklanan kesintisiz, sinematik bir görsel yolculuğa çıkarır.
+**Three.js**, **GSAP ScrollTrigger**, **Lenis** ve **Vite** ile geliştirilmiş, Awwwards düzeyinde web tabanlı 3D scrollytelling portfolyo deneyimi. Proje; kullanıcıyı klasik bir Canon analog fotoğraf makinesinin dışından başlatır, gerçekçi optik vizör HUD'uyla prizmadan içeri daldırır, dahili lens tünelinden geçirir ve rüzgar shader'lı çimenlik vadiye fırlatarak orkide çiçeğine ve çift taraflı 3D imza amblemine makro odaklanır.
 
 ---
 
 ## ✨ Özellikler
 
-- **🎬 GSAP ScrollTrigger Destekli Sinematik Kamera Rotası**
-  - **1. Aşama: Arkadan Yaklaşma:** Kamera gövdesine arkadan yumuşak bir sinematik açıyla yaklaşma ve optik vizör penceresiyle tam hizalanma.
-  - **2. Aşama: Vizörden Giriş:** Vizör camının içinden geçerek dahili optik gövdenin içine pürüzsüz dalış.
-  - **3. Aşama: Lens Tüneline İniş:** Lens elemanları boyunca optik merkez eksenine (`Y: 0.24`) kontrollü iniş ve eşzamanlı pozlama karartma geçişi.
-  - **4. Aşama: Lensten Doğaya Çıkış:** Ön lensten aniden dışarı fırlayarak geniş, atmosferik bir çimenlik vadiye çıkış; ani ışık patlaması (bloom) ve ton haritalama (tone mapping) adaptasyonu.
-  - **5. Aşama: Çiçeğe Makro Odak ve İmza:** Çiçek açan orkideye sakin ve yavaşlayan bir makro odaklanma ile arkadan fırlayan dinamik bir 3D imza amblemi.
+- **🎬 GSAP ScrollTrigger & Lenis Pürüzsüz Scrollytelling Rotası**
+  - **1. Aşama — Gövde:** Canon gövdesine dışarıdan yumuşak sinematik yaklaşma ve vizör eksenine hizalanma.
+  - **2. Aşama — Vizör:** Gerçekçi Canon optik vizör kadrajı (`f/1.4 · 1/1000 · ISO 100 · 50mm`) eşliğinde prizmadan içeri dalış.
+  - **3. Aşama — Lens Tüneli:** Mercek eksenine (`Y: 0.24`) kontrollü iniş, pozlama karartması ve mercek kırılması (Chromatic Aberration).
+  - **4. Aşama — Işığa Çıkış:** Ön mercekten altın saat güneşine, prosedürel `Lensflare` parlamasına ve bloom efektli doğaya ani çıkış.
+  - **5. Aşama — Makro & İmza:** Orkide çiçeğine sığ alan derinliği (`BokehPass` DOF) ile makro odaklanma, 3D cam amblem ve final portfolyo kartı.
 
-- **🕹️ OrbitControls & GSAP Hibrit Ray Sistemi**
-  - Kullanıcı istediği an sol tık ile serbestçe döndürme (rotate) ve sağ tık ile sahneyi kaydırma (pan) yaparak ortamı serbestçe inceleyebilir.
-  - Kullanıcı fare tekerleğini döndürdüğü veya sayfayı kaydırdığı anda, kamera herhangi bir takılma veya sıçrama olmadan yumuşak bir geçişle (`GSAP tween & Vector3.lerpVectors`) sinematik yönetmen rayına pürüzsüzce geri döner.
+- **🎨 Sinematik Aydınlatma, Shader ve Post-Processing**
+  - `RoomEnvironment` PMREM yansıma haritası ve yumuşak PCF gölgeler.
+  - `MeshStandardMaterial.onBeforeCompile` ile kökleri zemine sabitlenmiş, her yaprağı bağımsız dalgalanan **GLSL rüzgar shader'lı çimenler** (`THREE.InstancedMesh`).
+  - Özel shader'lı atmosferik polen/toz parçacıkları ve prosedürel engebeli doğa zemini.
+  - Lineer renk uzayında `UnrealBloomPass`, `BokehPass` (DOF), `SMAAPass` ve özel `CinematicLensShader` (Chromatic Aberration + Vignette + Film Grain).
 
-- **🌱 Prosedürel Çimen Arazisi ve Rüzgar Fiziği**
-  - `THREE.InstancedMesh` kullanılarak tek bir çizim çağrısında (single draw call) oluşturulan 3.000'den fazla bağımsız çimen yaprağı.
-  - Kamera gövdesinin içi ve lens tüneli koridorunda çimen çıkmasını engelleyen özel dışlama bölgeleri (exclusion zones).
-  - Animasyon döngüsünde gerçek zamanlı hesaplanan sürekli ve doğal rüzgar dalgalanma fiziği.
+- **📱 Çift Katmanlı Varlık Yükleyici (Desktop Ultra / Mobile Draco)**
+  - **Masaüstü:** Orijinal yüksek çözünürlüklü `camera.glb` ve `flower.glb` modelleri kalite kaybı olmadan yüklenir.
+  - **Mobil / Düşük Bellekli Cihazlar:** `gltf-transform` (Draco + WebP 1024px) ile sıkıştırılmış `camera-mobile.glb` ve `flower-mobile.glb` varyantları otomatik seçilir; GPU efektleri FPS'i koruyacak şekilde ölçeklenir.
 
-- **📸 Yüksek Kaliteli GLTF Model Entegrasyonu**
-  - Özel cam materyali geçirgenlik ve şeffaflık optimizasyonlarına sahip nostaljik **Canon Analog Fotoğraf Makinesi** 3D modeli.
-  - Çift taraflı botanik materyallere ve doğal rüzgar salınım fiziğine sahip detaylı **Orkide Çiçeği** 3D modeli.
+- **🎧 Prosedürel Web Audio API Ses Motoru & Çift Dilli Arayüz (TR / EN)**
+  - Harici ses dosyası olmadan gerçek zamanlı sentezlenen mekanik **deklanşör**, **AF odak kilidi** ve arayüz mikro sesleri (sağ üstten açılıp kapatılabilir).
+  - Yüzdelikli diyafram preloader'ı, sağ kenarda tıklanabilir 5 aşamalı bölüm çubuğu ve tek tıkla **TR / EN** dil geçişi.
 
-- **💎 Süzülen Çift Taraflı 3D "made by loxiw" İmzası**
-  - Bellek içi yüksek çözünürlüklü Canvas üzerinde yumuşak gölgeli tipografi ile dinamik olarak çizilen doku.
-  - Monitör yenileme hızından (Hz) bağımsız, tek yöne doğru sürekli sakin dönüş ve dikey süzülme (bobbing) animasyonu.
-  - Çift taraflı görünüm ve optimize edilmiş derinlik testi.
+- **🕹️ Hibrit OrbitControls & Raya Dönüş**
+  - Kullanıcı istediği an sol tık ile döndürüp sağ tık ile sahneyi kaydırarak inceleme yapabilir; kaydırma veya **"Raya Dön"** komutu ile kamera `lerpVectors` üzerinden pürüzsüzce yönetmen rayına döner.
 
 ---
 
 ## 🛠️ Kullanılan Teknolojiler
 
-- **[Three.js](https://threejs.org/)** (v0.187+) - WebGL 3D render motoru, materyaller, instanced mesh'ler ve sahne aydınlatması.
-- **[GSAP & ScrollTrigger](https://greensock.com/scrolltrigger/)** - Scrollytelling zaman çizelgesi, scrub interpolasyonu ve dinamik pozlama geçişleri.
-- **[Vite](https://vitejs.dev/)** (v8+) - Yüksek performanslı modern geliştirme sunucusu ve derleyici.
-- **JavaScript (ES6+)** - Modüler mimari ve 3D vektör matematiği.
+- **[Three.js](https://threejs.org/)** (`v0.187+`) — WebGL sahne, PMREM IBL, `InstancedMesh`, özel GLSL shader'lar, `EffectComposer` post-processing ve `DRACOLoader`.
+- **[GSAP & ScrollTrigger](https://greensock.com/scrolltrigger/)** — 5 aşamalı zaman çizelgesi, scrub interpolasyonu ve dinamik pozlama/efekt geçişleri.
+- **[Lenis](https://lenis.darkroom.engineering/)** — Sinematik akıcılıkta pürüzsüz kaydırma fiziği.
+- **[Vite](https://vitejs.dev/)** (`v8+`) — Modern geliştirme sunucusu ve üretim derleyicisi.
 
 ---
 
@@ -46,22 +45,21 @@
 
 | Etkileşim | Eylem |
 | --- | --- |
-| **Kaydırma / Fare Tekerleği (Scroll)** | Sinematik scrollytelling rotasında ileri/geri hareket |
-| **Sol Tık + Sürükle** | Sahneyi ve kamerayı serbestçe döndürerek incele |
-| **Sağ Tık + Sürükle** | Kamera bakış açısını kaydır (Pan) |
-| **Tekrar Kaydırma Yapıldığında** | Otomatik olarak yumuşakça (lerp) sinematik raya geri döner |
+| **Kaydırma / Fare Tekerleği** | Sinematik 5 aşamalı rota boyunca akıcı ilerleme |
+| **Sol Tık + Sürükle** | Serbest inceleme modunda kamerayı döndürme |
+| **Sağ Tık + Sürükle** | Serbest inceleme modunda bakış açısını kaydırma (Pan) |
+| **Sağ Kenar Çubuğu** | Doğrudan ilgili sahne aşamasına yumuşak geçiş |
+| **Tekrar Kaydırma / Raya Dön** | Sinematik kamera rayına pürüzsüz dönüş |
 
 ---
 
 ## 🚀 Kurulum ve Çalıştırma
 
-Projeyi yerel bilgisayarınızda çalıştırmak için aşağıdaki adımları izleyin:
-
 ### Gereksinimler
 
-Bilgisayarınızda [Node.js](https://nodejs.org/) (v18 veya üzeri önerilir) kurulu olmalıdır.
+- [Node.js](https://nodejs.org/) (v18 veya üzeri önerilir)
 
-### Adım Adım Kurulum
+### Adımlar
 
 1. Repoyu klonlayın:
    ```bash
@@ -79,13 +77,9 @@ Bilgisayarınızda [Node.js](https://nodejs.org/) (v18 veya üzeri önerilir) ku
    npm run dev
    ```
 
-4. Canlı (production) derleme alın:
+4. Canlı (production) derleme alın ve önizleyin:
    ```bash
    npm run build
-   ```
-
-5. Derlemeyi önizleyin:
-   ```bash
    npm run preview
    ```
 
@@ -93,19 +87,33 @@ Bilgisayarınızda [Node.js](https://nodejs.org/) (v18 veya üzeri önerilir) ku
 
 ## 📁 Proje Dosya Yapısı
 
-```
+```text
 ├── public/
 │   ├── models/
-│   │   ├── camera.glb       # Vintage Canon kamera 3D modeli
-│   │   └── flower.glb       # Orkide çiçeği 3D modeli
-│   ├── favicon.svg
-│   └── icons.svg
+│   │   ├── camera.glb            # Orijinal Canon F-1 kamera modeli (Masaüstü)
+│   │   ├── camera-mobile.glb     # Draco + WebP optimize kamera modeli (Mobil)
+│   │   ├── flower.glb            # Orijinal orkide modeli (Masaüstü)
+│   │   └── flower-mobile.glb     # Draco + WebP optimize orkide modeli (Mobil)
+│   └── favicon.svg
 ├── src/
-│   ├── main.js              # Three.js sahnesi, ışıklar, yükleyiciler, GSAP timeline ve döngü
-│   └── style.css            # Canvas stilleri ve scroll yüksekliği düzeni
-├── index.html               # Canvas kapsayıcısı ve giriş noktası
-├── package.json             # Bağımlılıklar ve npm scriptleri
-└── README.md                # Proje dokümantasyonu
+│   ├── audio/
+│   │   └── soundEngine.js        # Prosedürel Web Audio deklanşör ve AF sesleri
+│   ├── loaders/
+│   │   └── modelLoader.js        # Cihaz algılamalı GLTF + DRACOLoader yöneticisi
+│   ├── scene/
+│   │   ├── creditSignature.js    # Çift taraflı cam "made by loxiw" 3D amblemi
+│   │   ├── environment.js        # PMREM aydınlatma, gölge, zemin ve Lensflare
+│   │   ├── foliage.js            # Rüzgar shader'lı InstancedMesh çimenler ve polenler
+│   │   └── postprocessing.js     # Bloom, Bokeh (DOF), SMAA, Aberration, Grain
+│   ├── ui/
+│   │   └── hud.js                # Preloader, Canon vizör HUD, aşama rayı, final kart
+│   ├── i18n.js                   # TR / EN metin sözlüğü
+│   ├── main.js                   # Ana giriş noktası, render döngüsü ve dispose
+│   ├── style.css                 # Editoryal HUD ve duyarlı stiller
+│   └── trajectory.js             # Lenis + GSAP timeline ve hibrit OrbitControls
+├── index.html
+├── package.json
+└── README.md
 ```
 
 ---

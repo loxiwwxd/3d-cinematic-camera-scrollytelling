@@ -4,14 +4,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Camera Scrollytelling</title>
+  <title>loxiw // 3D Optik Yolculuk — Canon Scrollytelling</title>
+  <meta
+    name="description"
+    content="Canon analog fotoğraf makinesi vizöründen makro orkide sahnesine uzanan gerçek zamanlı Three.js & GSAP 3D scrollytelling portfolyo deneyimi."
+  />
+  <meta property="og:title" content="loxiw // 3D Optik Yolculuk" />
+  <meta
+    property="og:description"
+    content="Three.js, GSAP ScrollTrigger ve WebGL post-processing ile hazırlanmış interaktif 3D scrollytelling deneyimi."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
   <canvas id="webgl"></canvas>
-  <!-- Scroll mesafesini üreten boş pist -->
   <div id="scroll-track"></div>
+
+  <noscript>
+    <p style="color:#fff;font-family:monospace;padding:24px;text-align:center;">
+      Bu 3D WebGL deneyimini görüntülemek için JavaScript etkinleştirilmelidir.
+    </p>
+  </noscript>
 
   <script type="module" src="/src/main.js"></script>
 </body>
