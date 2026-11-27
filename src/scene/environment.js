@@ -118,19 +118,19 @@ export function setupEnvironment(renderer, scene, groundY, isMobile) {
   const roomEnv = new RoomEnvironment();
   const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.36;
   roomEnv.dispose();
   pmrem.dispose();
 
   // Base Hemisphere + Ambient fill
-  const hemiLight = new THREE.HemisphereLight(0xb8c9e8, 0x161b12, 0.75);
+  const hemiLight = new THREE.HemisphereLight(0xb8c9e8, 0x161b12, 0.55);
   scene.add(hemiLight);
 
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.28);
   scene.add(ambientLight);
 
   // Main warm key light with soft PCF shadow map
-  const mainSun = new THREE.DirectionalLight(0xfff4e4, 2.5);
+  const mainSun = new THREE.DirectionalLight(0xfff4e4, 1.45);
   mainSun.position.set(4.5, 6.5, 4.5);
   mainSun.castShadow = true;
   const mapRes = isMobile ? 1024 : 2048;
@@ -148,7 +148,7 @@ export function setupEnvironment(renderer, scene, groundY, isMobile) {
   scene.add(mainSun);
 
   // Cool blue-violet rim light behind the Canon chassis
-  const backLight = new THREE.DirectionalLight(0x6d93ff, 1.9);
+  const backLight = new THREE.DirectionalLight(0x6d93ff, 1.1);
   backLight.position.set(-4.5, 3.8, -5.0);
   scene.add(backLight);
 

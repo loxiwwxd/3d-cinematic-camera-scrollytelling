@@ -75,7 +75,7 @@ function initApp() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 0.95;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -116,6 +116,7 @@ function initApp() {
         onStateUpdate: (state) => hud.update(state),
         onInspectChange: (inspecting) => hud.setInspecting(inspecting)
       });
+      trajectoryApi.startExperience();
     })
     .catch(() => {
       // Error surfaced cleanly via hud.showError('load')

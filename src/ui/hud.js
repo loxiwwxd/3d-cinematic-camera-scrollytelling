@@ -12,24 +12,20 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
 
   const root = document.createElement('div');
   root.id = 'hud-root';
+  root.classList.add('is-active');
   root.innerHTML = `
-    <!-- Preloader -->
-    <div id="preloader" class="preloader">
-      <div class="preloader-inner">
-        <div class="aperture-ring" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="aperture-svg">
-            <circle cx="60" cy="60" r="54" class="ring-track" />
-            <circle cx="60" cy="60" r="54" class="ring-fill" id="preloader-ring" />
-            <circle cx="60" cy="60" r="24" class="ring-inner" />
-          </svg>
-          <span class="preloader-pct" id="preloader-pct">000%</span>
-        </div>
-        <div class="preloader-meta">
-          <span class="preloader-brand">LOXIW // F-1</span>
-          <span class="preloader-tier" id="preloader-tier"></span>
-        </div>
-        <p class="preloader-status" id="preloader-status"></p>
-        <button id="btn-enter" class="btn-enter" type="button" disabled></button>
+    <!-- Bottom-right Corner Loader -->
+    <div id="preloader" class="preloader" role="status" aria-live="polite">
+      <div id="preloader-popup" class="preloader-popup" aria-hidden="true">
+        <span class="preloader-popup-dot"></span>
+        <span id="preloader-popup-text" class="preloader-popup-text"></span>
+      </div>
+      <div class="aperture-ring">
+        <svg viewBox="0 0 64 64" class="aperture-svg">
+          <circle cx="32" cy="32" r="27" class="ring-track" />
+          <circle cx="32" cy="32" r="27" class="ring-fill" id="preloader-ring" />
+        </svg>
+        <span class="preloader-pct" id="preloader-pct">0%</span>
       </div>
     </div>
 
@@ -139,9 +135,8 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
     preloader: root.querySelector('#preloader'),
     preloaderRing: root.querySelector('#preloader-ring'),
     preloaderPct: root.querySelector('#preloader-pct'),
-    preloaderTier: root.querySelector('#preloader-tier'),
-    preloaderStatus: root.querySelector('#preloader-status'),
-    btnEnter: root.querySelector('#btn-enter'),
+    preloaderPopup: root.querySelector('#preloader-popup'),
+    preloaderPopupText: root.querySelector('#preloader-popup-text'),
     brandSub: root.querySelector('#hud-brand-sub'),
     btnSound: root.querySelector('#btn-sound'),
     soundBars: root.querySelector('#sound-bars'),
@@ -170,9 +165,16 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
     btnReplay: root.querySelector('#btn-replay')
   };
 
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 54;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 27;
   el.preloaderRing.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
   el.preloaderRing.style.strokeDashoffset = `${RING_CIRCUMFERENCE}`;
+
+  function getProgressColor(pct) {
+    if (pct <= 20) return '#ef4444';
+    if (pct <= 50) return '#f97316';
+    if (pct <= 70) return '#eab308';
+    return '#22c55e';
+  }
 
   // Build 5 stage dots
   const dotButtons = [];
@@ -195,9 +197,9 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
     const dict = TRANSLATIONS[lang];
     document.documentElement.lang = lang;
 
-    el.preloaderTier.textContent = isMobile ? dict.loadingMobile : dict.loadingDesktop;
-    el.preloaderStatus.textContent = dict.loadingLabel;
-    el.btnEnter.textContent = dict.enterBtn;
+    if (el.preloader.classList.contains('is-ready') && !el.preloader.classList.contains('is-error')) {
+      el.preloaderPopupText.textContent = lang === 'tr' ? 'Hazır' : 'Ready';
+    }
     el.brandSub.textContent = dict.brandSub;
     el.soundLabel.textContent = soundEngine?.muted ? dict.soundOff : dict.soundOn;
     el.vfMode.textContent = dict.vfMode;
@@ -244,24 +246,20 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
     });
   }
 
-  function enterExperience() {
-    if (hasEntered || el.btnEnter.disabled) return;
+  function completeLoading() {
+    if (hasEntered) return;
     hasEntered = true;
-    soundEngine?.unlock();
-    soundEngine?.playClick();
-    el.preloader.classList.add('is-hidden');
-    root.classList.add('is-active');
+    el.preloaderPopupText.textContent = lang === 'tr' ? 'Hazır' : 'Ready';
+    el.preloaderPopup.setAttribute('aria-hidden', 'false');
+    el.preloader.classList.add('is-ready');
     onEnter?.();
+
+    setTimeout(() => {
+      if (!el.preloader.classList.contains('is-error')) {
+        el.preloader.classList.add('is-hidden');
+      }
+    }, 1500);
   }
-
-  // Event bindings
-  el.btnEnter.addEventListener('click', enterExperience);
-
-  window.addEventListener('keydown', (e) => {
-    if (!hasEntered && (e.key === 'Enter' || e.key === ' ')) {
-      enterExperience();
-    }
-  });
 
   el.btnLang.addEventListener('click', () => {
     soundEngine?.unlock();
@@ -294,20 +292,23 @@ export function createHUD({ isMobile, soundEngine, onEnter, onSelectStage, onRes
 
   return {
     setProgress(pct) {
-      const clamped = Math.max(0, Math.min(100, pct));
-      el.preloaderPct.textContent = `${String(clamped).padStart(3, '0')}%`;
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const color = getProgressColor(clamped);
+      el.preloader.style.setProperty('--loader-color', color);
+      el.preloaderPct.textContent = `${clamped}%`;
       const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
       el.preloaderRing.style.strokeDashoffset = `${offset}`;
       if (clamped >= 100) {
-        el.btnEnter.disabled = false;
-        el.preloader.classList.add('is-ready');
+        completeLoading();
       }
     },
     showError(type = 'load') {
       const dict = TRANSLATIONS[lang];
-      el.preloaderStatus.textContent = type === 'webgl' ? dict.webglError : dict.loadError;
-      el.preloaderStatus.classList.add('is-error');
-      el.btnEnter.style.display = 'none';
+      el.preloader.style.setProperty('--loader-color', '#ef4444');
+      el.preloader.classList.remove('is-hidden');
+      el.preloader.classList.add('is-error');
+      el.preloaderPopup.setAttribute('aria-hidden', 'false');
+      el.preloaderPopupText.textContent = type === 'webgl' ? dict.webglError : dict.loadError;
     },
     setInspecting(inspecting) {
       isInspecting = inspecting;

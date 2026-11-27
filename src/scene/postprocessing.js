@@ -86,9 +86,9 @@ export function createPostProcessing(renderer, scene, camera, isMobile) {
 
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(width, height),
-    0.28, // strength
-    0.42, // radius
-    0.85  // threshold
+    0.14, // strength
+    0.32, // radius
+    1.2   // threshold — only true HDR highlights bloom, preventing chrome washout
   );
   composer.addPass(bloomPass);
 
@@ -119,7 +119,7 @@ export function createPostProcessing(renderer, scene, camera, isMobile) {
   return {
     composer,
     update({ bloomStrength, aberration, dofBlur, dofFocus, time }) {
-      bloomPass.strength = bloomStrength;
+      bloomPass.strength = bloomStrength * 0.45;
       lensPass.uniforms.uAberration.value = aberration;
       lensPass.uniforms.uTime.value = time;
 
